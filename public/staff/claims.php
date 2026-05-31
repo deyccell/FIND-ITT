@@ -226,43 +226,42 @@ $confColor = [
     .select-prompt { display: flex; align-items: center; justify-content: center; height: 100%; color: #64748b; font-style: italic; font-size: 0.9375rem; }
   
     /* Interactive Hidden Identifier Reveal Component */
-.truth-reveal-container {
-    margin: 4px 0 10px 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.truth-toggle-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #f1f5f9;
-    border: 1px dashed #cbd5e1;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #475569;
-    cursor: pointer;
-    user-select: none;
-    transition: all 0.2s ease;
-}
-.truth-toggle-badge:hover {
-    background: #e2e8f0;
-    color: #0f172a;
-    border-color: #94a3b8;
-}
-.truth-value {
-    font-family: monospace;
-    font-size: 0.8125rem;
-    background: #fff5f5;
-    color: #8b0000;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid #fecaca;
-    display: none; /* Hidden by default */
-}
-
+    .truth-reveal-container {
+        margin: 4px 0 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .truth-toggle-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f1f5f9;
+        border: 1px dashed #cbd5e1;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.2s ease;
+    }
+    .truth-toggle-badge:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+        border-color: #94a3b8;
+    }
+    .truth-value {
+        font-family: monospace;
+        font-size: 0.8125rem;
+        background: #fff5f5;
+        color: #8b0000;
+        padding: 2px 6px;
+        border-radius: 4px;
+        border: 1px solid #fecaca;
+        display: none; /* Hidden by default */
+    }
   </style>
 </head>
 <body class="staff-layout">
@@ -337,7 +336,7 @@ $confColor = [
               <?php foreach ($claims as $c): ?>
                 <a href="?status=pending&page=<?= $currentPage ?>&claim_id=<?= $c['id'] ?>" class="feed-item-card <?= $activeClaimId === (int)$c['id'] ? 'active' : '' ?>">
                   <?php if (!empty($c['image_path'])): ?>
-                  <img src="<?= UPLOAD_URL . htmlspecialchars($c['image_path']) ?>" class="item-thumb-sm" alt="">
+                    <img src="<?= htmlspecialchars($c['image_path']) ?>" class="item-thumb-sm" alt="">
                   <?php else: ?>
                     <div class="item-emoji-sm"><?= $catEmoji[$c['category']] ?? '[BOX]' ?></div>
                   <?php endif; ?>
@@ -369,7 +368,7 @@ $confColor = [
                 
                 <div class="claim-header">
                   <?php if (!empty($activeClaim['image_path'])): ?>
-                    <img src="<?= UPLOAD_URL . htmlspecialchars($activeClaim['image_path']) ?>" class="item-thumb-lg" alt="">
+                    <img src="<?= htmlspecialchars($activeClaim['image_path']) ?>" class="item-thumb-lg" alt="">
                   <?php else: ?>
                     <div class="item-emoji-lg"><?= $catEmoji[$activeClaim['category']] ?? '[BOX]' ?></div>
                   <?php endif; ?>
@@ -394,34 +393,34 @@ $confColor = [
                   </div>
                 </div>
 
-<div class="claim-section">
-  <div class="section-label">AI Challenge Verification Matrix</div>
-  <div class="verify-box">
-    <div class="verify-label">Generated System Question:</div>
-    <div class="verify-question"><?= htmlspecialchars($activeClaim['ai_question']) ?></div>
+                <div class="claim-section">
+                  <div class="section-label">AI Challenge Verification Matrix</div>
+                  <div class="verify-box">
+                    <div class="verify-label">Generated System Question:</div>
+                    <div class="verify-question"><?= htmlspecialchars($activeClaim['ai_question']) ?></div>
 
-    <div class="truth-reveal-container">
-      <div class="truth-toggle-badge" onclick="toggleGroundTruth(this)">
-        <span>👁️ Show Hidden Identifier</span>
-      </div>
-      <span class="truth-value" id="secret-token-value">
-        <?= htmlspecialchars($activeClaim['hidden_identifier'] ?? 'No identifier logged') ?>
-      </span>
-    </div>
+                    <div class="truth-reveal-container">
+                      <div class="truth-toggle-badge" onclick="toggleGroundTruth(this)">
+                        <span>👁️ Show Hidden Identifier</span>
+                      </div>
+                      <span class="truth-value" id="secret-token-value">
+                        <?= htmlspecialchars($activeClaim['hidden_identifier'] ?? 'No identifier logged') ?>
+                      </span>
+                    </div>
 
-    <div class="verify-label">Student Claim Response Statement:</div>
-    <?php if (!empty($activeClaim['student_answer'])): ?>
-      <div class="verify-answer"><?= htmlspecialchars($activeClaim['student_answer']) ?></div>
-      <?php if (!empty($activeClaim['ai_confidence'])): ?>
-        <div class="conf-badge <?= $confColor[$activeClaim['ai_confidence']] ?? '' ?>">
-          AI Assessment: <?= strtoupper($activeClaim['ai_confidence']) ?> &mdash; <?= htmlspecialchars($activeClaim['ai_confidence_reason'] ?? '') ?>
-        </div>
-      <?php endif; ?>
-    <?php else: ?>
-      <div style="color:#64748b; font-style:italic; font-size:0.875rem;">⏳ Waiting for student declaration submission statement inputs...</div>
-    <?php endif; ?>
-  </div>
-</div>
+                    <div class="verify-label">Student Claim Response Statement:</div>
+                    <?php if (!empty($activeClaim['student_answer'])): ?>
+                      <div class="verify-answer"><?= htmlspecialchars($activeClaim['student_answer']) ?></div>
+                      <?php if (!empty($activeClaim['ai_confidence'])): ?>
+                        <div class="conf-badge <?= $confColor[$activeClaim['ai_confidence']] ?? '' ?>">
+                          AI Assessment: <?= strtoupper($activeClaim['ai_confidence']) ?> &mdash; <?= htmlspecialchars($activeClaim['ai_confidence_reason'] ?? '') ?>
+                        </div>
+                      <?php endif; ?>
+                    <?php else: ?>
+                      <div style="color:#64748b; font-style:italic; font-size:0.875rem;">⏳ Waiting for student declaration submission statement inputs...</div>
+                    <?php endif; ?>
+                  </div>
+                </div>
 
                 <div class="claim-section" style="border-top:1px solid #f1f5f9; padding-top:1rem;">
                   <div class="section-label">Staff Evaluation Action Handlers</div>
@@ -459,7 +458,7 @@ $confColor = [
                     <td>
                       <div class="table-item-cell">
                         <?php if (!empty($c['image_path'])): ?>
-<img src="<?= UPLOAD_URL . htmlspecialchars($c['image_path']) ?>" class="item-thumb-sm" style="width:40px; height:40px;" alt="">
+                          <img src="<?= htmlspecialchars($c['image_path']) ?>" class="item-thumb-sm" style="width:40px; height:40px;" alt="">
                         <?php else: ?>
                           <span style="font-size:20px; padding-right:6px;"><?= $catEmoji[$c['category']] ?? '[BOX]' ?></span>
                         <?php endif; ?>
@@ -506,66 +505,66 @@ $confColor = [
 
   <script>
     function toggleGroundTruth(buttonElement) {
-    const valueSpan = document.getElementById('secret-token-value');
-    const labelSpan = buttonElement.querySelector('span');
-    
-    if (valueSpan.style.display === 'none' || valueSpan.style.display === '') {
-        valueSpan.style.display = 'inline-block';
-        labelSpan.textContent = 'Hide Identifier';
-        buttonElement.style.background = '#ffe4e6';
-        buttonElement.style.borderColor = '#fecaca';
-        buttonElement.style.color = '#b91c1c';
-    } else {
-        valueSpan.style.display = 'none';
-        labelSpan.textContent = 'Show Hidden Identifier';
-        buttonElement.style.background = '#f1f5f9';
-        buttonElement.style.borderColor = '#cbd5e1';
-        buttonElement.style.color = '#475569';
+        const valueSpan = document.getElementById('secret-token-value');
+        const labelSpan = buttonElement.querySelector('span');
+        
+        if (valueSpan.style.display === 'none' || valueSpan.style.display === '') {
+            valueSpan.style.display = 'inline-block';
+            labelSpan.textContent = 'Hide Identifier';
+            buttonElement.style.background = '#ffe4e6';
+            buttonElement.style.borderColor = '#fecaca';
+            buttonElement.style.color = '#b91c1c';
+        } else {
+            valueSpan.style.display = 'none';
+            labelSpan.textContent = 'Show Hidden Identifier';
+            buttonElement.style.background = '#f1f5f9';
+            buttonElement.style.borderColor = '#cbd5e1';
+            buttonElement.style.color = '#475569';
+        }
     }
-}
-  async function processTriageAction(claimId, decision) {
-      const notes = document.getElementById('notes-' + claimId)?.value || '';
 
-      let data;
-      try {
-          const res = await fetch(window.location.pathname, {
-              method: 'POST',
-              headers: {
-                  'Content-Type': 'application/json',
-                  'X-Requested-With': 'XMLHttpRequest'
-              },
-              body: JSON.stringify({
-                  claim_id: claimId,
-                  decision: decision,
-                  staff_notes: notes
-              })
-          });
+    async function processTriageAction(claimId, decision) {
+        const notes = document.getElementById('notes-' + claimId)?.value || '';
 
-          const raw = await res.text(); // Read as text first
-          try {
-              data = JSON.parse(raw);
-          } catch (_) {
-              // Server returned non-JSON (PHP error page) — show raw for debugging
-              console.error('Non-JSON response from server:', raw);
-              alert('Server error: The server returned an unexpected response. Check the PHP error log.');
-              return;
-          }
-      } catch (networkErr) {
-          alert('Network error: ' + networkErr.message);
-          return;
-      }
+        let data;
+        try {
+            const res = await fetch(window.location.pathname, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    claim_id: claimId,
+                    decision: decision,
+                    staff_notes: notes
+                })
+            });
 
-      if (data.ok) {
-          const card = document.getElementById('claim-box-' + claimId);
-          if (card) card.style.opacity = '0.3';
-          setTimeout(() => {
-              window.location.href = "?status=pending&page=<?= $currentPage ?>";
-          }, 300);
-      } else {
-          alert(data.error || 'Operation failed. Please try again.');
-      }
-  }
+            const raw = await res.text(); // Read as text first
+            try {
+                data = JSON.parse(raw);
+            } catch (_) {
+                // Server returned non-JSON (PHP error page) — show raw for debugging
+                console.error('Non-JSON response from server:', raw);
+                alert('Server error: The server returned an unexpected response. Check the PHP error log.');
+                return;
+            }
+        } catch (networkErr) {
+            alert('Network error: ' + networkErr.message);
+            return;
+        }
 
+        if (data.ok) {
+            const card = document.getElementById('claim-box-' + claimId);
+            if (card) card.style.opacity = '0.3';
+            setTimeout(() => {
+                window.location.href = "?status=pending&page=<?= $currentPage ?>";
+            }, 300);
+        } else {
+            alert(data.error || 'Operation failed. Please try again.');
+        }
+    }
   </script>
 </body>
 </html>

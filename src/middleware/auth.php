@@ -1,6 +1,15 @@
 <?php
 require_once __DIR__ . '/../../config/config.php';
 
+$user = getCurrentUser();
+
+// Block suspended accounts instantly
+if (($user['status'] ?? 'active') === 'suspended') {
+    // Destroy session or just redirect to a landing restriction notice page
+    header("Location: " . APP_URL . "/auth/suspended-notice.php");
+    exit();
+}
+
 function getCurrentUser(): ?array {
     return $_SESSION['user'] ?? null;
 }

@@ -11,7 +11,16 @@ $pendingClaims= db()->query("SELECT COUNT(*) FROM claims WHERE status='pending'"
 $claimedTotal = db()->query("SELECT COUNT(*) FROM items WHERE status='claimed'")->fetchColumn();
 $recentItems  = getItems();
 $recentItems  = array_slice($recentItems, 0, 5);
-$catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Keys'=>'[KEY]','ID / Cards'=>'[ID]','Clothing'=>'[CLO]','Other'=>'[BOX]'];
+
+// Minimalist textual fallbacks instead of rigid emojis
+$catFallback = [
+    'Bag / Backpack'     => 'BAG',
+    'Electronics'        => 'ELEC',
+    'Accessories / Keys' => 'KEY',
+    'ID / Cards'         => 'ID',
+    'Clothing'           => 'CLO',
+    'Other'              => 'ITEM'
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,10 +41,10 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
     .sidebar { width: 240px; background: #ffffff; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; height: 100vh; z-index: 10; }
     .sidebar-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 2rem 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; text-align: center; }
     
-    .brand-dot { width: 70px; height: 70px; border-radius: 16px; background: #f8fafc; border: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .brand-dot { width: 70px; height: 70px; border-radius: 16px; background: #f8fafc; border: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
     .brand-dot img { width: 50px; height: 50px; object-fit: contain; }
-    .brand-dot-fallback { color: #4b5563; font-size: 36px; }
-    .brand-name { font-size: 1.125rem; font-weight: 700; color: #0f172a; letter-spacing: -0.02em; }
+    .brand-dot-fallback { color: #8b0000; font-size: 24px; font-weight: 700; letter-spacing: -1px; }
+    .brand-name { font-size: 1.125rem; font-weight: 700; color: #0f172a; letter-spacing: -0.02em; text-transform: uppercase; }
     .brand-role { font-size: 0.75rem; font-weight: 500; color: #64748b; }
     
     .sidebar-nav { flex: 1; padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 4px; }
@@ -46,9 +55,9 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
     .nav-link.active .nav-icon { color: #8b0000; }
     
     .sidebar-footer { padding: 1rem; border-top: 1px solid #f1f5f9; background: #fafafa; }
-    .sidebar-user { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .sidebar-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px #e2e8f0; flex-shrink: 0; }
-    .sidebar-avatar-fallback { width: 36px; height: 36px; border-radius: 50%; background: #8b0000; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+    .sidebar-user { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .sidebar-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px #e2e8f0; flex-shrink: 0; display: block; }
+    .sidebar-avatar-fallback { width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #8b0000; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600; text-transform: uppercase; }
     .sidebar-uname { font-size: 0.875rem; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sidebar-urole { font-size: 0.75rem; color: #64748b; text-transform: capitalize; }
     .sidebar-logout { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: #64748b; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; text-decoration: none; transition: all 0.2s; text-align: center; }
@@ -64,7 +73,7 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
 
     /* ── Metrics Cards ── */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem; }
-    .stat-card { background: #fff; border-radius: 16px; padding: 1.5rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.02); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .stat-card { background: #fff; border-radius: 16px; padding: 1.5rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.01); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
     .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: transparent; }
     
     .stat-card.sc-total::before { background: #64748b; }
@@ -76,7 +85,7 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
     .stat-num { font-size: 2.25rem; font-weight: 700; color: #0f172a; line-height: 1; letter-spacing: -0.03em; }
 
     /* ── System Actions & Banners ── */
-    .alert-warning { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 1rem 1.25rem; font-size: 0.875rem; color: #78350f; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2.5rem; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+    .alert-warning { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 1rem 1.25rem; font-size: 0.875rem; color: #78350f; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2.5rem; box-shadow: 0 1px 2px rgba(0,0,0,0.01); }
     .alert-message { display: flex; align-items: center; gap: 10px; }
     .alert-indicator { background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; }
     .alert-warning a { background: #78350f; color: #fff; padding: 6px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.8125rem; transition: background 0.2s; }
@@ -89,14 +98,15 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
     .link-sm:hover { color: #a52a2a; }
 
     /* ── Data Record Displays ── */
-    .items-container { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.02); overflow: hidden; }
+    .items-container { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.01); overflow: hidden; }
     .item-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; transition: background 0.2s ease; }
     .item-row:last-child { border-bottom: none; }
     .item-row:hover { background: #f8fafc; }
     
-    .item-media { flex-shrink: 0; }
-    .item-thumb-sm { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid #e2e8f0; background: #f8fafc; }
-    .item-emoji-sm { font-size: 24px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 12px; }
+    /* Elegant rounded frame properties synchronized with your profile design rules */
+    .item-media { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .item-thumb-sm { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px #e2e8f0; background: #f8fafc; }
+    .item-fallback-box { font-size: 10px; font-weight: 700; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #475569; border-radius: 50%; text-transform: uppercase; border: 1px solid #e2e8f0; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); letter-spacing: 0.5px; }
     
     .item-info { flex: 1; min-width: 0; }
     .item-name { font-size: 0.9375rem; font-weight: 600; color: #0f172a; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -111,7 +121,7 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
 
     .empty-text { text-align: center; padding: 4rem 2rem; color: #64748b; font-size: 0.9375rem; }
     .empty-text a { color: #8b0000; text-decoration: none; font-weight: 600; margin-left: 4px; }
-    .empty-text a:hover { text-decoration: underline; }
+    .empty-text a:hover { text-underline-position: under; text-decoration: underline; }
 
     @media (max-width: 768px) {
       .sidebar { width: 0; transform: translateX(-100%); visibility: hidden; }
@@ -125,18 +135,17 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
 </head>
 <body class="staff-layout">
 
-  <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-brand">
       <div class="brand-dot">
         <?php if (file_exists(__DIR__ . '/../assets/Logo.png')): ?>
           <img src="<?= APP_URL ?>/assets/Logo.png" alt="Logo">
         <?php else: ?>
-          <span class="brand-dot-fallback">〇</span>
+          <span class="brand-dot-fallback">FI</span>
         <?php endif; ?>
       </div>
       <div>
-        <p class="brand-name">FIND IT</p>
+        <p class="brand-name">Find It</p>
         <p class="brand-role">Management Hub</p>
       </div>
     </div>
@@ -170,14 +179,19 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
     
     <div class="sidebar-footer">
       <div class="sidebar-user">
-        <?php if (isset($_SESSION['user']['avatar']) && $_SESSION['user']['avatar']): ?>
-          <img src="<?= htmlspecialchars($_SESSION['user']['avatar']) ?>" class="sidebar-avatar" alt="">
+        <?php if (!empty($_SESSION['user']['avatar'])): ?>
+          <img src="<?= htmlspecialchars($_SESSION['user']['avatar']) ?>" 
+               class="sidebar-avatar" 
+               referrerpolicy="no-referrer" 
+               alt="Profile Picture">
         <?php else: ?>
-          <div class="sidebar-avatar-fallback"><?= strtoupper(substr($_SESSION['user']['name'] ?? 'U', 0, 1)) ?></div>
+          <div class="sidebar-avatar-fallback">
+            <?= strtoupper(substr($_SESSION['user']['name'] ?? 'U', 0, 1)) ?>
+          </div>
         <?php endif; ?>
         <div style="min-width:0;">
           <p class="sidebar-uname"><?= htmlspecialchars($_SESSION['user']['name'] ?? 'User') ?></p>
-          <p class="sidebar-urole"><?= $_SESSION['user']['role'] ?? 'staff' ?></p>
+          <p class="sidebar-urole"><?= htmlspecialchars($_SESSION['user']['role'] ?? 'staff') ?></p>
         </div>
       </div>
       <a href="<?= APP_URL ?>/auth/logout.php" class="sidebar-logout">
@@ -187,7 +201,6 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
     </div>
   </aside>
 
-  <!-- Main Body Content -->
   <main class="staff-main">
     <div class="staff-content">
       
@@ -225,10 +238,12 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
         <?php foreach ($recentItems as $item): ?>
           <div class="item-row">
             <div class="item-media">
-              <?php if ($item['image_path']): ?>
-              <img src="<?= UPLOAD_URL . htmlspecialchars($item['image_path']) ?>" alt="" class="item-thumb-sm">
+              <?php if (!empty($item['image_path'])): ?>
+                <img src="<?= htmlspecialchars($item['image_path']) ?>" alt="Item Image" class="item-thumb-sm">
               <?php else: ?>
-                <div class="item-emoji-sm"><?= $catEmoji[$item['category']] ?? '[BOX]' ?></div>
+                <div class="item-fallback-box">
+                  <?= htmlspecialchars($catFallback[$item['category']] ?? 'ITEM') ?>
+                </div>
               <?php endif; ?>
             </div>
             <div class="item-info">
@@ -239,7 +254,7 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
                 <span><?= date('M j, Y', strtotime($item['date_found'])) ?></span>
               </div>
             </div>
-            <span class="badge badge-<?= $item['status'] ?>"><?= $item['status'] ?></span>
+            <span class="badge badge-<?= htmlspecialchars($item['status']) ?>"><?= htmlspecialchars($item['status']) ?></span>
           </div>
         <?php endforeach; ?>
         

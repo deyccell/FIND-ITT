@@ -42,7 +42,7 @@ define('ALLOWED_EMAIL_DOMAIN', getenv('ALLOWED_EMAIL_DOMAIN') ?: 'fbc.ph.educati
 define('GROQ_API_KEY', getenv('GROQ_API_KEY'));
 
 // ─── App ─────────────────────────────────────────────────────────────────────
-define('BASE_URL', getenv('BASE_URL') ?: 'http://localhost/find-itt');
+define('BASE_URL', getenv('BASE_URL') ?: 'http://localhost/find-it');
 define('APP_URL', BASE_URL . '/public');
 
 define('UPLOAD_DIR', __DIR__ . '/../public/uploads/');

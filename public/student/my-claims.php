@@ -178,12 +178,23 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
       <p class="page-subtitle">Track the status of your submitted item claims.</p>
     </div>
 
-    <?php if (empty($claims)): ?>
-      <div class="empty-state">
-        <div class="empty-icon">[LIST]</div>
-        <p class="empty-title">No claims yet</p>
-        <p class="empty-desc">You haven't submitted any claims yet. Search for your lost item to get started.</p>
-        <a href="<?= APP_URL ?>/student/search.php" class="btn-action">〇 Search for my item</a>
+<?php if (empty($claims)): ?>
+      <div class="empty-state" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 20px; background: #fff; border-radius: 16px; border: 1px solid #f1f5f9; max-width: 540px; margin: 40px auto 0;">
+        <div class="empty-icon" style="color: #cbd5e1; margin-bottom: 20px;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <line x1="10" y1="9" x2="8" y2="9"/>
+          </svg>
+        </div>
+        <p class="empty-title" style="font-weight: 600; font-size: 18px; color: #0f172a; margin: 0 0 8px 0;"></p>No claims yet</p>
+        <p class="empty-desc" style="font-size: 14px; color: #64748b; max-width: 380px; margin: 0 0 24px 0; line-height: 1.5;">You haven't submitted any claims yet. Search for your lost item to get started.</p>
+        <a href="<?= APP_URL ?>/student/search.php" class="btn-action" style="background: #7f1d1d; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search for my item
+        </a>
       </div>
 
     <?php else: ?>
@@ -192,11 +203,20 @@ $catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Key
           <div class="claim-card">
 
             <!-- Thumbnail -->
-            <?php if (!empty($c['image_path'])): ?>
-              <img src="<?= UPLOAD_URL . htmlspecialchars($c['image_path']) ?>" class="claim-thumb" alt="">
-            <?php else: ?>
-              <div class="claim-emoji"><?= $catEmoji[$c['category']] ?? '[BOX]' ?></div>
-            <?php endif; ?>
+<?php if (!empty($c['image_path'])): ?>
+  <?php 
+    // If the path stored already has 'public/uploads/', clean up the base URL prefix
+    $cleanPath = htmlspecialchars($c['image_path']);
+    $finalImgUrl = (strpos($cleanPath, 'http') === 0) ? $cleanPath : APP_URL . '/' . ltrim($cleanPath, '/');
+  ?>
+  <img src="<?= $finalImgUrl ?>" 
+       class="claim-thumb" 
+       alt="Claimed Asset"
+       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+  <div class="claim-emoji" style="display: none;"><?= $catEmoji[$c['category']] ?? '[BOX]' ?></div>
+<?php else: ?>
+  <div class="claim-emoji"><?= $catEmoji[$c['category']] ?? '[BOX]' ?></div>
+<?php endif; ?>
 
             <div class="claim-body">
               <div class="claim-top">

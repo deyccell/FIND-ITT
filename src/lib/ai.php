@@ -174,6 +174,9 @@ black, backpack, nike, zipper, water bottle
 /**
  * Generate ownership verification question
  */
+/**
+ * Generate ownership verification question
+ */
 function aiGenerateQuestion(array $item): string {
 
     $hidden = strtolower(trim($item['hidden_identifier'] ?? ''));
@@ -193,17 +196,23 @@ function aiGenerateQuestion(array $item): string {
         return "What name is written on the item?";
     }
 
-    // 2. ID number / serial detection / numeric identifier strings
+    // 2. Cash / Currency detection (Fixes "1000 peso" issue)
+    if (str_contains($hidden, 'peso') || str_contains($hidden, 'php') || str_contains($hidden, 'cash') || str_contains($hidden, 'money')) {
+        return "What specific amount of cash or currency bills are inside the item?";
+    }
+
+    // 3. ID number / serial detection / numeric identifier strings
+    // Added a negative lookahead/condition so it doesn't match if currency is involved
     if (preg_match('/\b\d{3,}\b/', $hidden) || str_contains($hidden, 'serial') || str_contains($hidden, 'number')) {
         return "What serial number, identification code, or specific number is on the item?";
     }
 
-    // 3. Contents detection
+    // 4. Contents detection
     if (str_contains($hidden, 'contains') || str_contains($hidden, 'inside')) {
         return "What items were inside the lost item?";
     }
 
-    // 4. Appearance details
+    // 5. Appearance details
     if (str_contains($hidden, 'sticker') || str_contains($hidden, 'keychain') || str_contains($hidden, 'engraving')) {
         return "What unique custom appearance detail, sticker, or keychain attachment does the item have?";
     }

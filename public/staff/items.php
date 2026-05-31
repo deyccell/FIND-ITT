@@ -7,7 +7,7 @@ requireStaff();
 
 $status = $_GET['status'] ?? null;
 $items = getItems($status);
-$catEmoji = ['Bag / Backpack'=>'[BAG]','Electronics'=>'[ELC]','Accessories / Keys'=>'[KEY]','ID / Cards'=>'[ID]','Clothing'=>'[CLO]','Other'=>'[BOX]'];
+$catEmoji = ['Bag / Backpack'=>'💼','Electronics'=>'📱','Accessories / Keys'=>'🔑','ID / Cards'=>'🪪','Clothing'=>'👕','Other'=>'📦'];
 
 if (isset($_GET['delete'])) {
     deleteItem((int)$_GET['delete']);
@@ -84,9 +84,10 @@ if (isset($_GET['delete'])) {
     .item-row:last-child { border-bottom: none; }
     .item-row:hover { background: #f8fafc; }
     
-    .item-media { flex-shrink: 0; }
-    .item-thumb-sm { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid #e2e8f0; background: #f8fafc; }
-    .item-emoji-sm { font-size: 24px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 12px; }
+    /* ── FIXED ROUNDED THUMBNAILS ── */
+    .item-media { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .item-thumb-sm { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px #e2e8f0; background: #f8fafc; }
+    .item-emoji-sm { font-size: 18px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 50%; border: 1px solid #e2e8f0; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); }
     
     .item-info { flex: 1; min-width: 200px; }
     .item-name { font-size: 0.9375rem; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
@@ -114,7 +115,6 @@ if (isset($_GET['delete'])) {
 </head>
 <body class="staff-layout">
 
-  <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-brand">
       <div class="brand-dot">
@@ -171,12 +171,12 @@ if (isset($_GET['delete'])) {
       </div>
       <a href="<?= APP_URL ?>/auth/logout.php" class="sidebar-logout">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </span >
         Sign out
       </a>
     </div>
   </aside>
 
-  <!-- Main Body Content -->
   <main class="staff-main">
     <div class="staff-content">
       
@@ -204,10 +204,10 @@ if (isset($_GET['delete'])) {
           <?php foreach ($items as $item): ?>
             <div class="item-row">
               <div class="item-media">
-                <?php if ($item['image_path']): ?>
-                  <img src="<?= UPLOAD_URL . htmlspecialchars($item['image_path']) ?>" alt="" class="item-thumb-sm">
+                <?php if (!empty($item['image_path'])): ?>
+                  <img src="<?= htmlspecialchars($item['image_path']) ?>" alt="" class="item-thumb-sm">
                 <?php else: ?>
-                  <div class="item-emoji-sm"><?= $catEmoji[$item['category']] ?? '[BOX]' ?></div>
+                  <div class="item-emoji-sm"><?= $catEmoji[$item['category']] ?? '📦' ?></div>
                 <?php endif; ?>
               </div>
               <div class="item-info">
