@@ -30,6 +30,10 @@ $user = getCurrentUser();
 // to gracefully accept file uploads alongside textual inputs
 $itemId = isset($_POST['item_id']) ? (int)$_POST['item_id'] : 0;
 $answer = isset($_POST['student_answer']) ? trim($_POST['student_answer']) : '';
+
+// FIXED: Capture the score forwarded from search.php (defaults to 0.0 if not set)
+$matchScore = isset($_POST['match_score']) ? (float)$_POST['match_score'] : 0.0;
+
 $uploadedPhotoPath = null;
 
 if (!$itemId) respond(['success' => false, 'message' => 'Invalid item ID.']);
@@ -111,19 +115,20 @@ try {
     $aiQuestion = 'Please describe any unique detail about this item that only the true owner would know.';
 }
 
-// 5. Execute DB Transaction to insert claim and update inventory state in tandem
+// 5. Execute DB Transaction to insert claim, update inventory state, and capture point-in-time snapshots
 try {
     $db = db();
     $db->beginTransaction();
 
-    // Insert new pending claim including the student's optional verification image path
+    // Insert the actual claim into the claims table
     $stmt = $db->prepare("
         INSERT INTO claims (
-            item_id, student_id, ai_question, student_answer, 
+            item_id, student_id, match_score, ai_question, student_answer, 
             student_reference_photo, status, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, 'pending', NOW(), NOW())
+        ) VALUES (?, ?, ?, ?, ?, ?, 'pending', NOW(), NOW())
     ");
-    $stmt->execute([$itemId, $user['id'], $aiQuestion, $answer, $uploadedPhotoPath]);
+    $stmt->execute([$itemId, $user['id'], $matchScore, $aiQuestion, $answer, $uploadedPhotoPath]);
+    $newClaimId = $db->lastInsertId();
 
     // Update main inventory item status so it drops out of the public searching scope instantly
     $updateStmt = $db->prepare("
@@ -132,6 +137,40 @@ try {
         WHERE id = ?
     ");
     $updateStmt->execute([$itemId]);
+
+    // --- SNAPSHOT ARCHITECTURE IMPLEMENTATION ---
+    
+    // A. Generate Actor Snapshot JSON (Current student profile)
+    $actorSnapshotData = [
+        'id'        => $user['id'] ?? null,
+        'google_id' => $user['google_id'] ?? '',
+        'email'     => $user['email'] ?? '',
+        'name'      => $user['name'] ?? '',
+        'avatar'    => $user['avatar'] ?? '',
+        'role'      => $user['role'] ?? 'student'
+    ];
+    $actorSnapshotJson = json_encode($actorSnapshotData);
+
+    // B. Generate Item Snapshot JSON (Current state of the inventory record)
+    $itemSnapshotJson = json_encode($item);
+
+    // C. Write everything into the audit_log table with non-NULL snapshots
+    $logDetailsJson = json_encode(['match_score' => $matchScore]);
+    
+    $auditStmt = $db->prepare("
+        INSERT INTO audit_log (
+            action, actor_id, item_id, claim_id, details, 
+            actor_snapshot, item_snapshot, claim_snapshot, created_at
+        ) VALUES ('claim_submitted', ?, ?, ?, ?, ?, ?, NULL, NOW())
+    ");
+    $auditStmt->execute([
+        $user['id'],
+        $itemId,
+        $newClaimId,
+        $logDetailsJson,
+        $actorSnapshotJson,
+        $itemSnapshotJson
+    ]);
 
     $db->commit();
 

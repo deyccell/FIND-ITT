@@ -13,15 +13,11 @@ if (isset($_GET['query'])) {
     if ($q === '') { echo json_encode([]); exit; }
 
     // Helper: resolve image path to full URL without doubling
-    // image_path in DB may be stored as just a filename, a relative path,
-    // or accidentally as a full URL — handle all three cases safely.
     function resolveImageUrl(string $path): string {
         if (empty($path)) return '';
-        // Already a full URL — return as-is
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return $path;
         }
-        // Relative path — prepend UPLOAD_URL (strip trailing slash to be safe)
         return rtrim(UPLOAD_URL, '/') . '/' . ltrim($path, '/');
     }
 
@@ -58,7 +54,6 @@ if (isset($_GET['query'])) {
         }
 
         // ── SQL fallback if AI returns nothing ────────────────────────────
-        // Searches category, description, location_found, and ai_tags
         $like = '%' . $q . '%';
         $stmt = db()->prepare("
             SELECT id, category, description, location_found, date_found, image_path, status, ai_tags
@@ -273,6 +268,7 @@ $pageTitle = "Search Lost Items";
     }
   </style>
 </head>
+?> 
 <body class="student-layout">
 
   <div class="toast" id="toast" role="alert">
@@ -560,6 +556,7 @@ $pageTitle = "Search Lost Items";
 
             var itemJson = JSON.stringify(item).replace(/'/g, "&#39;");
 
+            // FIXED: Replaced rogue string character 'p' with a valid open paragraph structural tag '<p>'
             card.innerHTML =
               '<img src="' + img + '" class="matched-img" alt="Item" onerror="this.src=\'<?= APP_URL ?>/assets/Logo.png\'">' +
               '<div class="matched-info">' +
@@ -669,6 +666,10 @@ $pageTitle = "Search Lost Items";
       var formData = new FormData();
       formData.append('item_id', claimItem.id);
       formData.append('student_answer', answer);
+      
+      // FIXED: Safely forward match_score down into payload properties
+      var matchScore = claimItem.match_score !== undefined ? claimItem.match_score : 0;
+      formData.append('match_score', matchScore); 
 
       // 2. Extract file attachment from left column input ('lostItemPhoto')
       var fileInput = document.getElementById('lostItemPhoto');
@@ -679,8 +680,6 @@ $pageTitle = "Search Lost Items";
       // 3. Dispatch multi-part payload down to fixed claim-handler.php script
       fetch('<?= APP_URL ?>/student/claim-handler.php', {
         method: 'POST',
-        // Content-Type header is left completely empty intentionally 
-        // to let the browser assign form boundary parameters natively
         body: formData
       })
         .then(function(r) { return r.json(); })
@@ -688,7 +687,6 @@ $pageTitle = "Search Lost Items";
           closeModal();
           if (res.success) {
             showToast('Claim submitted! OSAS staff will review your description shortly.', 'success');
-            // Reload the view context after a short pause so updates match instantly
             setTimeout(function() { window.location.reload(); }, 1500);
           } else {
             showToast(res.message || 'Could not submit claim. Please try again.', 'error');

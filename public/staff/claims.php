@@ -408,17 +408,27 @@ $confColor = [
                       </span>
                     </div>
 
-                    <div class="verify-label">Student Claim Response Statement:</div>
-                    <?php if (!empty($activeClaim['student_answer'])): ?>
-                      <div class="verify-answer"><?= htmlspecialchars($activeClaim['student_answer']) ?></div>
-                      <?php if (!empty($activeClaim['ai_confidence'])): ?>
-                        <div class="conf-badge <?= $confColor[$activeClaim['ai_confidence']] ?? '' ?>">
-                          AI Assessment: <?= strtoupper($activeClaim['ai_confidence']) ?> &mdash; <?= htmlspecialchars($activeClaim['ai_confidence_reason'] ?? '') ?>
-                        </div>
-                      <?php endif; ?>
-                    <?php else: ?>
-                      <div style="color:#64748b; font-style:italic; font-size:0.875rem;">⏳ Waiting for student declaration submission statement inputs...</div>
-                    <?php endif; ?>
+<div class="verify-label">Student Claim Response Statement:</div>
+<?php if (!empty($activeClaim['student_answer'])): ?>
+  <div class="verify-answer"><?= htmlspecialchars($activeClaim['student_answer']) ?></div>
+  
+  <?php if (!empty($activeClaim['student_reference_photo'])): ?>
+    <div class="verify-label" style="margin-top: 12px;">Student Uploaded Reference Photo:</div>
+    <div style="margin-top: 6px;">
+       <img src="<?= htmlspecialchars($activeClaim['student_reference_photo']) ?>" 
+            alt="Student Uploaded Proof" 
+            style="max-width: 100%; max-height: 250px; border-radius: 8px; border: 1px solid #e2e8f0; object-fit: contain;">
+    </div>
+  <?php endif; ?>
+
+  <?php if (!empty($activeClaim['ai_confidence'])): ?>
+    <div class="conf-badge <?= $confColor[$activeClaim['ai_confidence']] ?? '' ?>">
+      AI Assessment: <?= strtoupper($activeClaim['ai_confidence']) ?> &mdash; <?= htmlspecialchars($activeClaim['ai_confidence_reason'] ?? '') ?>
+    </div>
+  <?php endif; ?>
+<?php else: ?>
+  <div style="color:#64748b; font-style:italic; font-size:0.875rem;">⏳ Waiting for student declaration submission statement inputs...</div>
+<?php endif; ?>
                   </div>
                 </div>
 
